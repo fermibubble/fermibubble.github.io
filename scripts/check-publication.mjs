@@ -6,11 +6,11 @@ import { articlePractice } from '../src/article-practice.mjs';
 import { revisions } from '../src/legacy-revisions.mjs';
 const dir=new URL('../dist/',import.meta.url).pathname;
 const index=JSON.parse(await readFile(join(dir,'search-index.json'),'utf8'));
-assert.equal(Object.keys(articlePractice).length,38,'Every current article has a practical extension');
+assert.equal(Object.keys(articlePractice).length,39,'Every current article has a practical extension');
 assert.equal(Object.keys(revisions).length,8,'Every earlier article has a reviewed revision');
-assert.equal(index.length,58);
+assert.equal(index.length,59);
 assert.equal(new Set(index.map(e=>e.url)).size,index.length);
-const queries=[['temperature scaling','confidence-must-earn-its-meaning'],['blockingqueue','busy-waiting'],['negative caching','negative-caching'],['paired bootstrap','make-the-winner-earn-release']];
+const queries=[['Bayesian stopping','when-should-an-agent-switch-to-a-stronger-model'],['temperature scaling','confidence-must-earn-its-meaning'],['blockingqueue','busy-waiting'],['negative caching','negative-caching'],['paired bootstrap','make-the-winner-earn-release']];
 for(const [query,slug] of queries){
  const found=searchEntries(index,query);assert(found.length&&found[0].url.includes(slug),query);assert(found[0].href.includes('#'),`${query}: section target missing`);
 }
@@ -35,13 +35,19 @@ async function walk(path){
   const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
   await access(join(dir,schema.image.replace('https://oddly.fyi/','')));
   assert(schema.url===html.match(/<link rel="canonical" href="([^"]+)"/)[1]);
-  if(schema['@type']==='Article'){articleCount++;assert.equal(schema.dateModified,'2026-10-19');assert(html.includes('revision-note'));}
+  if(schema['@type']==='Article'){
+    articleCount++;
+    const date = html.match(/class="article-meta"><time datetime="([^"]+)"/)?.[1];
+    const fresh = date > '2026-10-19';
+    assert.equal(schema.dateModified,fresh ? date : '2026-10-19');
+    assert.equal(html.includes('revision-note'),!fresh);
+  }
   for(const m of html.matchAll(/<pre\b([^>]*)>/g))assert(m[1].includes('tabindex="0"'));
  }
 }
 await walk(dir);
-assert.equal(canonicalCount,70);assert.equal(articleCount,46);
-const sitemap=await readFile(join(dir,'sitemap.xml'),'utf8');assert.equal((sitemap.match(/<loc>/g)||[]).length,70);
+assert.equal(canonicalCount,71);assert.equal(articleCount,47);
+const sitemap=await readFile(join(dir,'sitemap.xml'),'utf8');assert.equal((sitemap.match(/<loc>/g)||[]).length,71);
 const script=await readFile(join(dir,'assets/site.js'),'utf8');
 const version=script.match(/search-index\.json\?v=([a-f0-9]{16})/)[1];
 assert(script.includes(`./search.js?v=${version}`),'Search module and data must share a release version');

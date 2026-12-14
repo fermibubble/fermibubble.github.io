@@ -1,0 +1,141 @@
+<p>Two agents were asked to count the inventory left after a series of corrections. Both started with the same fast model. Both eventually called the stronger one. One got the count right.</p>
+
+<p>The first agent handed over after two calls, before it proposed a count. The second waited until the fourth call. By then it had already written an answer. The stronger model had a chance to correct it. It never made another write.</p>
+
+<p>I would like to tell you that the second agent waited too long. Then I have to explain a voting problem in the same experiment. Both agents switched after two calls, with an answer pending. They used the same sequence of models. Every signal I recorded for the decision matched. Only one agent passed.</p>
+
+<p>That’s the difficulty with deciding when to spend more on intelligence. You can see when the expensive model arrived. It takes a different experiment to find out what its arrival changed.</p>
+
+<h2 id="seven-disagreements">Seven disagreements in 248 tasks</h2>
+<p>I ran two studies of <strong>model escalation</strong>. An agent starts with a fast model. Between calls, a piece of software called a router can hand the rest of the job to a stronger model. Once it does, the decision is final. The task, permissions and tools stay the same.</p>
+
+<p>In the second study, using the stronger model, Carbon, throughout passed <strong>241 of 248</strong> tasks. The most accurate router, Bayesian stopping, passed <strong>239</strong>. It took 36.94% less time on average and spent an estimated 42.57% less on inference. I’d replicate it first. I’d keep the stronger model as the reference.</p>
+
+<p>The closest rival was a router trained with sequential reinforcement learning, or RL. It passed 236. Here’s what happens when you line up the answers to the same tasks.</p>
+
+<!-- pairs -->
+
+<p>Both routers passed 234 tasks. Stopping alone passed five. RL alone passed two. They failed together seven times. Imagine you could look at the grades before choosing which answer to keep. You’d get 234 + 5 + 2 = <strong>241 passes</strong>. Even with perfect hindsight, choosing between these recorded attempts only ties the stronger model’s total.</p>
+
+<p>It’s a peculiar tie. That imaginary selector would rescue four cases the stronger model missed and give up four it solved. The failures matter more to me than the tie. They tell me where a better selection rule has room to help and where I’d need a better attempt.</p>
+
+<h2 id="the-next-call">What needs a model in the first place?</h2>
+<p>Suppose you ask an agent to find the earliest half hour when two people and a room are free. One person becomes busy at 11:30. Can you book 11:00?</p>
+
+<p>If the meeting can end exactly when the next one starts, yes, provided the other person and the room are free. The distinction is one comparison in code. If you own a scheduling service, put that comparison there. A calendar tool can fetch the intervals. An interval intersection can return every valid slot. Paying a language model to fetch known records or count tool errors buys very little.</p>
+
+<p>Now let the request arrive in ordinary language, with exceptions, a corrected date and an ambiguous reference to “the other room.” The agent has to decide which records to request, whether the correction supersedes an earlier constraint and whether to ask a question before booking. <strong>The router chooses who makes the next judgment.</strong> Ordinary code can collect the evidence for that choice.</p>
+
+<p>I used Gemini 3.5 Flash-Lite at minimal thinking effort and Gemini 4 Carbon at medium effort. I’ll call them Flash-Lite and Carbon. The two controls gave every decision to one model or the other. Both studies used live model calls on Vertex AI, with a 600-second deadline per request. Six other strategies started on Flash-Lite. None could see the answer key, future observations or the grader’s verdict.</p>
+
+<h2 id="calendar">The calendar gave away the first move</h2>
+<p>The first study ran all eight strategies once on each of 288 held-out synthetic calendar cases, for 2,304 live attempts. Each required selecting events and making exactly the requested changes. Moving the right meeting and also changing one that should have stayed put was a failure. Across eight strategies, 896 of the 943 failed runs changed an unselected event.</p>
+
+<p>The supervised router passed 276 cases. Carbon passed 273. Mean time fell from 30.85 to 23.84 seconds. At first glance it looked as if the router had learned which calendar problems needed help.</p>
+
+<p>Then I counted the handoffs. <strong>All 288 came after exactly one call.</strong> The opening move was always to list the events. Flash-Lite did that. Carbon took the next two turns. A fixed instruction could have reproduced the schedule.</p>
+
+<p>All three extra passes came from one family of 24 cases. On the other 264, the grades agreed. The supervised router won four head-to-head comparisons and lost one. In three of those wins, Carbon ran out of output tokens before making an edit. The supervised router saved 22.72% in time and 18.69% in estimated inference cost. The bandit, a router that commits to one decision, never switched. Bayesian stopping switched five times and passed just 128 cases. I had given the learners only 37 paired training decisions at two depths.</p>
+
+<p>There’s a useful engineering result in that disappointment. If the first operation is predictable enough to assign to the cheapest model every time, I’d first ask why the harness, the software running the agent, can’t do it directly.</p>
+
+<h2 id="same-decision">Run the same decision three ways</h2>
+<p>For the second study I removed the compulsory lookup. Some tasks supplied the evidence in the request. Others required one read or a sequence of reads. I also split an edit into a proposal and a later confirmation. At review time the agent could apply the edit or discard it. Both controls had to go through that step too.</p>
+
+<p>Now the second model call could mean “fetch the next record” or “approve this change.” Waiting one more turn could usefully narrow a search. It could also let the fast model commit the very mistake I wanted the stronger model to catch.</p>
+
+<p>To measure that difference I used <a href="/writing/checkpoint-replay-for-agent-evaluation/">checkpoint replay</a>. At a sampled decision I copied the messages, outstanding proposal and external state. Each copy started with exactly the same work behind it. I ran three continuations in shuffled order, with fresh model samples and isolated tools.</p>
+
+<ol>
+<li><strong>Stay fast.</strong> Let Flash-Lite finish.</li>
+<li><strong>Switch now.</strong> Give Carbon every remaining call.</li>
+<li><strong>Wait once.</strong> Give Flash-Lite one more call. If the task is still running, switch to Carbon.</li>
+</ol>
+
+<p>Across 139 completed training jobs I collected 294 such decisions at five depths. Staying fast passed 170. Switching now passed 285. Waiting one turn passed 274. The first comparison makes Carbon look indispensable. The second asks whether I needed it <em>yet</em>.</p>
+
+<p>At the first opportunity, switching now beat waiting three times and lost four times across 138 decisions. With a proposal pending, it won twelve and lost four across 136 decisions. Those slices overlap. The group-level uncertainty intervals for both differences included zero. Even Flash-Lite disagreed with its own earlier grade on three of 38 repeat checks.</p>
+
+<p>I deliberately sampled proposals and recovery attempts. That makes these useful places to look for a mechanism. It also means the frequencies won’t tell you how often an arbitrary production task needs help.</p>
+
+<h2 id="the-six-routers">Six ways to decide whether to wait</h2>
+<p>Between calls the harness computed 17 signals. They included remaining turns, reads, failed tools, repeated actions, pending edit size and clues in the request, such as constraints and numbers. The runtime counted those signals in code. The learned routers used past outcomes to value their choices. The underlying language models stayed fixed.</p>
+
+<p><strong>Random routing</strong> drew a seeded lottery. The odds depended on how many fast calls had finished and the budget tier. I calibrated them against the hand-written rule to ask how much a policy could gain just by buying more Carbon calls.</p>
+
+<p><strong>The heuristic</strong> switched on recovery. Otherwise it counted warning signs, such as several constraints or a large proposal needing clarification. It missed 28 tasks after apparently clean tool use. A tool can store the wrong count perfectly.</p>
+
+<p><strong>Supervised learning</strong> used two regularized regressions trained on the copied decisions. One estimated the benefit of switching over staying fast. The other compared switching with waiting one turn. Both benefits had to clear a margin. The router could reconsider later. That sounds cautious until you realize that the next opportunity might be after the write.</p>
+
+<p><strong>The contextual bandit</strong> made one binding choice at the first proposal, recovery or third fast call, whichever came first. It learned a separate estimate for each action using only the outcome assigned to it by a training coin flip. On test it switched at 208 of 212 proposal decisions. A single choice had become almost automatic.</p>
+
+<p><strong>Bayesian stopping</strong> asked when to stop using Flash-Lite. It grouped similar decisions by depth, phase and risk. Working backward from the last available turn, it compared the estimated value of switching permanently with the value of one more fast step plus the option to decide again. It smoothed success rates so that a few perfect observations couldn’t imply certainty.</p>
+
+<details class="sw-math"><summary>Work through one stopping decision</summary>
+<p>Consider the first fast call, still gathering evidence, with the risk flag set. Carbon passed 86 of 89 training continuations. A Beta(1,1) prior adds one success and one failure, giving an estimated success probability of 87/91.</p>
+<p>Carbon needed another 31.07 seconds and an estimated $0.02924 on average. The standard setting subtracted 0.5 per dollar and 0.0005 per second from expected pass credit. That leaves approximately 0.926 for switching, just above 0.921 for continuing.</p>
+<p>Continuing includes the next decision. Of those 89 fast steps, 50 led to more reading, 38 to a proposal and one ended the task. I charged each step and used the best supported future value for its next state, smoothing toward similar states.</p>
+<p>Quadruple both resource penalties and the comparison flips to 0.835 against 0.860. On this row the standard setting switched on all 64 test visits. The more economical setting waited on all 75. Those scores express preferences, not probabilities of passing. The two settings also allowed different turn budgets, ten and eight.</p>
+</details>
+
+<p><strong>Sequential RL</strong> learned two functions from recorded experience. One predicted the remaining return from a permanent handoff. The other charged for a fast step and learned from the best available choice at the next state. Eight rounds of fitting carried later outcomes back toward earlier calls. It could respond to finer combinations of signals than the stopping table. That flexibility came with sensitivity to which examples it saw.</p>
+
+<p>In an offline check, removing one training group at a time changed as many as 73 of 450 RL decisions and 13 of 389 stopping decisions. Those are changed recommendations on fixed histories. We don’t know how the resulting tasks would have ended.</p>
+
+<p>Both methods had a weakness in how I tuned them. When a candidate deferred, I credited it with the result of staying fast for the rest of the task. In use it could reconsider. Recall the difference between 170 passes for staying fast and 274 for waiting just once. Next time I’d tune on complete runs of each candidate.</p>
+
+<h2 id="workload">Change the work and the comparison changes</h2>
+<p>I froze the policies after development and checked them on 17 separate validation tasks, three times each. Five strategies were perfect. The test introduced unfamiliar problems that validation had missed.</p>
+
+<p>Each of the eight strategies ran once on each of 248 held-out tasks. That gave <strong>1,984 scored runs</strong>. Within a task they shared the starting state, tools, permissions, turn limits and scoring rule. I checked the resulting state and reset the environment after each run. Live model responses could vary independently.</p>
+
+<!-- results -->
+
+<p>The table counts every task once. <a href="/assets/downloads/model-switching.csv" download>Download the six workload breakdowns (CSV)</a> to recompute the means. Agent time includes routing, model calls, tools and recovery. The cost column estimates the model bill at list prices. It excludes running the rest of the system. Carbon averaged 35.87 seconds and 3.645 US cents per task. Stopping averaged 22.62 seconds and 2.093 cents. RL was a little faster and cheaper at 22.29 seconds and 1.915 cents.</p>
+
+<p>Flash-Lite alone was the cheapest and missed 88 tasks. Even a lottery deserves a place in this comparison. Random routing passed three more cases than the contextual bandit while using less time and spending less on inference.</p>
+
+<p>Now take out just <strong>12 airline filings</strong>. Carbon goes from 241/248 to 236/236. Stopping goes from 239/248 to 232/236. RL goes from 236/248 to 229/236. RL’s small overall price advantage over stopping also reverses. Across the remaining tasks, stopping averaged 1.785 cents and RL 1.802.</p>
+
+<p>Those filings were three booking inquiries presented four ways. I had added a local requirement to file a structured report. All seven Carbon failures came from that small corner of the test. Five hit the 8,192-token output limit. All 18 output-limit events across the eight strategies occurred there, and every one ended in failure. I’d check the reporting instructions and grader before drawing a conclusion about airline work. I kept every case in the result.</p>
+
+<p>On the 52 retail and airline changes, Carbon, stopping and RL all passed every time. RL used 126 Carbon calls against stopping’s 157. Its mean inference cost was lower on each of the 13 underlying workflows. Almost all of its time advantage came from just three workflows involving three changes apiece. That’s where I’d test RL again.</p>
+
+<p>The most revealing contrast went the other way. On 20 fictional problems presented three ways, Carbon passed 60/60, stopping 56/60 and RL 53/60. The problems included correcting inventory, selecting a minimal set of tests and finding a meeting interval. Remove this panel and both routers pass 183 of 188. <strong>Their entire three-pass gap comes from unfamiliar rules.</strong></p>
+
+<details class="sw-math"><summary>Where the tasks came from and how I scored them</summary>
+<p>I adapted records from <a href="https://github.com/ServiceNow/EnterpriseOps-Gym">EnterpriseOps-Gym</a> into 32 queues with three evidence arrangements each. All three leading strategies passed all 96. Four additional IT service tasks ran against the isolated service with SQL checks and shared source records.</p>
+<p>The 52 changes and 12 filings used workflow patterns from <a href="https://github.com/sierra-research/tau2-bench">τ²-Bench</a>. I used local accounts, deterministic replies and exact state checks. The remaining cases comprised 24 generated dispatch tasks and the 60 fictional rule cases. A separate solver agreed with all 60 answer keys. Those checks required the evidence, the exact submitted answer and an empty proposal queue.</p>
+<p>These are local adaptations and synthetic exercises. They carry no official benchmark score. Versions of the same problem share structure. A different presentation gives another observation of the problem, with limited evidence about a new one.</p>
+</details>
+
+<h2 id="handoff">What did the stronger model inherit?</h2>
+<p>Stopping used Carbon on 241 tasks. It handed over after one fast call on 102 and after two on 136. Only seven finished entirely on Flash-Lite. The savings came with a reduction from 975 Carbon calls to 725, even though Carbon still touched almost every job.</p>
+
+<!-- timing -->
+
+<p>Look just at the 136 times stopping switched after two calls. In 71 there was no pending proposal or earlier write attempt. In 62 there was an edit waiting for review. In three a write had already been attempted. An instruction to “switch after two calls” would land in all three situations.</p>
+
+<p>In the meeting problem, the supervised router read the first packet of evidence, then the second. With an answer pending, it still preferred to wait. On its next turn the answer had already been submitted. The ordinary post-write phase had only four training examples, below its minimum of five. It stayed fast and failed in 4.9 seconds. Stopping switched after the second call and passed in 17.3 seconds. The bandit switched at the proposal and passed in 46.1.</p>
+
+<p>I chose that example after inspecting the results. These were separate live runs. Only the training branches started from an identical intermediate state. Still, the pattern is worth pursuing. On 48 of the 60 unfamiliar cases supervised never switched. It failed 34 of those. The router that had looked best on calendars passed just 202 of 248 in the redesigned study. Both the learners and the work changed between studies, so I can’t assign the reversal to either alone.</p>
+
+<p>Across the 20 unfamiliar problems, moving evidence from the initial request to several reads changed RL’s switch step 17 times. It changed stopping’s just three times. Count changes in the <em>phase of work</em> instead, such as moving from a pending edit to gathering evidence, and the result flips. RL changed phase on 17 problems and stopping on 19. Both passed all 20 versions with several reads. These comparisons count never switching as a separate outcome. I’d record both the turn and the state of the proposed change.</p>
+
+<h2 id="verdict">What the savings establish</h2>
+<p>Before running the comparison I set three requirements against Carbon. Lose less than two percentage points of accuracy. Cut mean agent time by more than 20%. Cut total execution cost by more than 30%. All three had to hold together.</p>
+
+<p>Stopping lost 0.81 points on the observed mix. RL lost five tasks net, or 2.016 points. Rounding that to two would hide a miss. Stopping’s other numbers look comfortably inside the limits until you ask what I could price.</p>
+
+<p>The inference estimate leaves about <strong>0.46 US cents per task</strong> between stopping’s model bill and 70% of Carbon’s. If I charge the full $14.63 of training inference to stopping alone, it takes roughly 3,200 tasks just to spread that expense below the allowance, assuming the same workload and no other overhead. I couldn’t certify the full cost of running the services, compute and learning. <strong>No challenger established all three requirements in either study.</strong> The original cost test remains unevaluable.</p>
+
+<p>I also ran a separate analysis using inference prices. It weighted broader source groups equally within each of five panels, so repeated variants of a single problem wouldn’t dominate. Each comparison had to clear its weakest of the three tests, with a Holm correction for testing multiple challengers. All seven calendar comparisons fell short. Of 35 comparisons in the second study, 17 lacked enough variation or independent groups to evaluate. None of the other 18 established all three requirements. The study was exploratory. Under the chosen accuracy test, only one panel had enough independent groups to clear the first study-wide cutoff even in principle. One attempt per strategy per test task also leaves repeatability open.</p>
+
+<p>There’s a further limit on what I can say about timing. Neither stopping nor RL came within 10% of random routing on <em>both</em> Carbon calls and inference spending in any panel. They bought different amounts of the stronger model. We can compare the whole policies. We still haven’t isolated the value of knowing when to switch.</p>
+
+<h2 id="next">The experiment I’d run next</h2>
+<p>I’d start with a proposed change that looks valid to a tool and is wrong for the user. An inventory adjustment that counts a reversal twice. A calendar edit that moves the right event and one extra. A batch exchange that ignores the last correction.</p>
+
+<p>I’d score the proposal in a disposable copy, then let each model review it from the same checkpoint. How often does the stronger model rescue a wrong proposal? How often does it damage a correct one? I’d count both, keep the comparison within the same resource budget, and repeat on new families of problems.</p>
+
+<p>For now, I’d keep predictable work in code and use Carbon throughout unfamiliar reasoning when accuracy comes first. I’d replicate stopping on fresh problems and test RL separately on verifiable transactions. If a change is hard to undo, I’d make the review point explicit in the harness. A router can choose who gets that opportunity. The harness determines whether the opportunity still exists.</p>

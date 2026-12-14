@@ -8,7 +8,9 @@ for p in (root/'dist').rglob('*.html'):
  d=html.fromstring(p.read_bytes())
  targets=d.xpath('//meta[@property="og:image"]/@content')
  if not targets: continue
- title=d.xpath('//h1')[0].text_content().strip()
+ heading=d.xpath('//h1')[0]
+ for br in heading.xpath('.//br'): br.tail=' '+(br.tail or '')
+ title=heading.text_content().strip()
  im=Image.new('RGB',(1200,630),'#fbfcfe'); draw=ImageDraw.Draw(im)
  draw.rounded_rectangle((64,58,118,112),radius=12,fill='#315de8')
  draw.text((79,61),'O',font=ImageFont.truetype(font,35),fill='white')

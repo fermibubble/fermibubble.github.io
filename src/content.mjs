@@ -1,4 +1,5 @@
 import { readingPaths } from "./reading-paths.mjs";
+import { modelSwitching } from "./model-switching.mjs";
 import { harnessImprovement } from "./harness-improvement.mjs";
 import { evalOverview } from "./eval-writing.mjs";
 import { qualityOverview } from "./quality-writing.mjs";
@@ -23,6 +24,7 @@ export const site = {
 };
 
 export const writing = [
+  modelSwitching,
   harnessImprovement,
   evalOverview,
   progressiveDisclosure,

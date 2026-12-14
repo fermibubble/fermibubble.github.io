@@ -1,0 +1,49 @@
+workload,policy,tasks,passes,total_agent_seconds,total_inference_us_cents,carbon_calls
+Enterprise queues,Carbon,96,96,3157.914634,297.9599,405
+Enterprise queues,Stopping,96,96,1746.933638,148.6956,280
+Enterprise queues,RL,96,96,1992.772551,167.19136,304
+Enterprise queues,Random,96,96,1378.429685,109.61156,197
+Enterprise queues,Bandit,96,96,1598.858192,102.17833,208
+Enterprise queues,Heuristic,96,95,1433.093801,106.17637,200
+Enterprise queues,Supervised,96,96,1587.529019,134.31665,255
+Enterprise queues,Flash-Lite,96,92,382.35413,9.9265,0
+Unfamiliar rules,Carbon,60,60,1695.881392,165.0252,241
+Unfamiliar rules,Stopping,60,56,1292.35872,103.12592,187
+Unfamiliar rules,RL,60,53,1330.493751,114.59997,171
+Unfamiliar rules,Random,60,49,1161.534939,102.1369,158
+Unfamiliar rules,Bandit,60,47,1358.621863,101.44372,170
+Unfamiliar rules,Heuristic,60,34,654.172327,48.07497,73
+Unfamiliar rules,Supervised,60,25,464.57087,18.62033,27
+Unfamiliar rules,Flash-Lite,60,16,267.579502,6.08867,0
+Account changes,Carbon,52,52,1678.835316,190.87748,199
+Account changes,Stopping,52,52,1274.746946,131.02036,157
+Account changes,RL,52,52,961.923543,101.4498,126
+Account changes,Random,52,51,982.517331,107.72088,133
+Account changes,Bandit,52,52,1038.780786,114.91395,149
+Account changes,Heuristic,52,52,1327.282104,115.78723,138
+Account changes,Supervised,52,52,1041.300328,107.96505,128
+Account changes,Flash-Lite,52,33,300.59694,10.88522,0
+Dispatch,Carbon,24,24,451.419885,44.4764,75
+Dispatch,Stopping,24,24,361.57191,28.61783,55
+Dispatch,RL,24,24,425.932975,34.26545,62
+Dispatch,Random,24,23,375.568788,24.3863,47
+Dispatch,Bandit,24,24,342.515561,28.70889,55
+Dispatch,Heuristic,24,24,340.916435,26.4098,52
+Dispatch,Supervised,24,20,206.941703,13.79904,28
+Dispatch,Flash-Lite,24,14,76.505912,1.62422,0
+Airline filings,Carbon,12,5,1718.960879,190.33856,35
+Airline filings,Stopping,12,7,846.232217,97.82974,34
+Airline filings,RL,12,7,743.039442,49.6938,30
+Airline filings,Random,12,7,823.904881,67.21933,37
+Airline filings,Bandit,12,4,842.146099,107.49085,34
+Airline filings,Heuristic,12,7,503.925483,47.66685,34
+Airline filings,Supervised,12,5,422.469247,50.79794,30
+Airline filings,Flash-Lite,12,1,78.50348,2.5504,0
+IT service,Carbon,4,4,193.95644,15.3152,20
+IT service,Stopping,4,4,88.19463,9.83389,12
+IT service,RL,4,4,72.674825,7.71462,11
+IT service,Random,4,4,119.908024,10.58855,14
+IT service,Bandit,4,4,84.357024,6.15191,9
+IT service,Heuristic,4,4,64.305403,7.28757,6
+IT service,Supervised,4,4,55.375601,6.72577,5
+IT service,Flash-Lite,4,4,25.053637,0.69459,0

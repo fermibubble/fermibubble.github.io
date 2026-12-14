@@ -2,6 +2,7 @@ import { readingPaths, glossary } from "../src/reading-paths.mjs";
 import { revisions } from "../src/legacy-revisions.mjs";
 import { articlePractice } from "../src/article-practice.mjs";
 import { enhancePublication } from "./enhance-publication.mjs";
+import { workloadCSV } from "../src/switching.js";
 import { versionAssets } from "./version-assets.mjs";
 import { evalOverview, evalWriting } from "../src/eval-writing.mjs";
 import { qualityOverview, qualityWriting } from "../src/quality-writing.mjs";
@@ -317,6 +318,7 @@ function footer() {
 function layout({ title, description, active, content, article = false, incident = false, series = false, path = "/" }) {
   const evalGuide = path.startsWith("/writing/how-to-write-and-score-an-agent-eval/");
   const quality = path.startsWith("/writing/quality-flywheel/");
+  const switching = path === "/writing/when-should-an-agent-switch-to-a-stronger-model/";
   const agentArchitecture = path === "/writing/before-you-build-another-agent/";
   const pageTitle = title ? `${title} — ${site.name}` : site.title;
   const typography = article
@@ -344,7 +346,7 @@ function layout({ title, description, active, content, article = false, incident
     <link rel="stylesheet" href="/assets/editorial.css">
     <link rel="stylesheet" href="/assets/diagram.css">${agentArchitecture ? '\n    <link rel="stylesheet" href="/assets/agent-architecture.css">\n    <script type="module" src="/assets/agent-delegation.js"></script>' : ""}
     <link rel="stylesheet" href="/assets/typography.css?v=20261003-collections">${quality ? '\n    <link rel="stylesheet" href="/assets/quality.css?v=20261004-revision">\n    <script type="module" src="/assets/quality.js"></script>' : ""}
-    <script>try{const t=localStorage.getItem('cm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+    ${switching ? '<link rel="stylesheet" href="/assets/switching.css">\n    <script type="module" src="/assets/switching.js"></script>\n    ' : ""}<script>try{const t=localStorage.getItem('cm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
     ${evalGuide ? '<link rel="stylesheet" href="/assets/eval-writing.css">\n    <script type="module" src="/assets/eval-scores.js"></script>\n    ' : ""}<script type="module" src="/assets/site.js"></script>${incident ? '\n    <script type="module" src="/assets/epistemics.js"></script>' : ""}${series ? '\n    <script type="module" src="/assets/principles.js"></script>' : ""}
     ${draftPreview ? "" : '<script type="module" src="/assets/analytics.js"></script>'}
   </head>
@@ -750,6 +752,7 @@ async function renderArchive(directory, relative = "") {
 }
 await renderArchive(join(root, "legacy"));
 await cp(join(root, "assets"), join(out, "assets"), { recursive: true });
+await emit("assets/downloads/model-switching.csv", workloadCSV());
 await cp(join(root, "lnr-code.ico"), join(out, "lnr-code.ico"));
 await cp(join(root, "lnr-code.ico"), join(out, "favicon.ico"));
 await Promise.all([
@@ -757,6 +760,8 @@ await Promise.all([
   cp(join(root, "src", "agent-architecture.css"), join(out, "assets", "agent-architecture.css")),
   cp(join(root, "src", "agent-delegation.js"), join(out, "assets", "agent-delegation.js")),
   cp(join(root, "src", "eval-writing.css"), join(out, "assets", "eval-writing.css")),
+  cp(join(root, "src", "switching.css"), join(out, "assets", "switching.css")),
+  cp(join(root, "src", "switching.js"), join(out, "assets", "switching.js")),
   cp(join(root, "src", "eval-scores.js"), join(out, "assets", "eval-scores.js")),
   cp(join(root, "src", "quality.css"), join(out, "assets", "quality.css")),
   cp(join(root, "src", "quality.js"), join(out, "assets", "quality.js")),

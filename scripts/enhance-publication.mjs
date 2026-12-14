@@ -51,12 +51,12 @@ export async function enhancePublication(out, articles, collections) {
     }
     if(article) {
       html=html.replace(/(<div class="article-meta">[\s\S]*?<span>)\d+ min read/,`$1${readTime} min read`);
-      if(item) html=html.replace(/(<p class="article-byline">[\s\S]*?<\/p>)/,`$1<p class="revision-note">Updated <time datetime="${revised}">October 19, 2026</time> · <a href="/changes/">Revision notes</a></p>`);
+      if(item && item.date <= revised) html=html.replace(/(<p class="article-byline">[\s\S]*?<\/p>)/,`$1<p class="revision-note">Updated <time datetime="${revised}">October 19, 2026</time> · <a href="/changes/">Revision notes</a></p>`);
       html=html.replace('</article>','<aside class="follow-strip shell-narrow" aria-label="Continue reading">Find your next question in <a href="/start/">the reading paths</a>, try <a href="/toolkit/">the runnable examples</a>, or <a href="/follow/">follow new writing via RSS</a>.</aside></article>');
     }
     html=html.replace(/<pre(?![^>]*tabindex)([^>]*)>/g,'<pre$1 tabindex="0" aria-label="Code example; scroll horizontally if needed">');
     const image='/assets/social/'+(path==='/'?'home':path.replace(/^\/|\/$/g,'').replaceAll('/','--'))+'.png';
-    const schema={ '@context':'https://schema.org', '@type':article?'Article':item?.seriesOverview?'CollectionPage':'WebPage', headline:title, description,url:origin+path, image:origin+image, inLanguage:'en', author:{'@type':'Person',name:'Chaitanya Meesala',url:origin+'/about/'}, ...(article?{dateModified:revised,...(item?{datePublished:item.publishedAt||item.date}:{}),mainEntityOfPage:origin+path}:{}) };
+    const schema={ '@context':'https://schema.org', '@type':article?'Article':item?.seriesOverview?'CollectionPage':'WebPage', headline:title, description,url:origin+path, image:origin+image, inLanguage:'en', author:{'@type':'Person',name:'Chaitanya Meesala',url:origin+'/about/'}, ...(article?{dateModified:item?.date > revised ? item.date : revised,...(item?{datePublished:item.publishedAt||item.date}:{}),mainEntityOfPage:origin+path}:{}) };
     html=html.replace('</head>',`<meta property="og:image" content="${origin+image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(title)} — Oddly"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script></head>`);
     pages.push({file,path,html,title,image});
     if(article || item || ['/start/','/toolkit/','/follow/','/changes/','/projects/','/ideas/','/about/'].includes(path)) {

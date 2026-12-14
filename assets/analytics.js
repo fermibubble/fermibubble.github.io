@@ -1,5 +1,5 @@
-import { analyticsConfig } from "./analytics-config.mjs?v=83bd011521be9b3f";
-import { analyticsReady, trackingAllowed, cleanUrl, safePageQuery, scrubEvent } from "./analytics-policy.js?v=83bd011521be9b3f";
+import { analyticsConfig } from "./analytics-config.mjs?v=0caa924a1cdb01b5";
+import { analyticsReady, trackingAllowed, cleanUrl, safePageQuery, scrubEvent } from "./analytics-policy.js?v=0caa924a1cdb01b5";
 
 const consentKey = "oddly-analytics-consent-v1";
 const consentLifetime = 180 * 24 * 60 * 60 * 1000;

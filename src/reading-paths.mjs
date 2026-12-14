@@ -6,7 +6,8 @@ export const readingPaths = [
   { id: 'evaluate', title: 'Evaluate a system', outcome: 'Define success, score the right things, and test whether the result holds.', links: [
     ['How to Write and Score an Agent Eval', '/writing/how-to-write-and-score-an-agent-eval/', 'A worked incident, scoring explorer, and runnable Python companion.'],
     ['Checkpoint Replay for Long-Horizon Agent Evaluation', '/writing/checkpoint-replay-for-agent-evaluation/', 'Freeze what the agent could know at each decision.'],
-    ['Classifiers: When Labels Become Decisions', '/writing/classifiers-when-labels-become-decisions/', 'Build a label policy and measure the errors your decision can tolerate.'] ] },
+    ['Classifiers: When Labels Become Decisions', '/writing/classifiers-when-labels-become-decisions/', 'Build a label policy and measure the errors your decision can tolerate.'],
+    ['When Should an Agent Switch to a Stronger Model?', '/writing/when-should-an-agent-switch-to-a-stronger-model/', 'Compare eight strategies on the same tasks and inspect the cases where they disagree.'] ] },
   { id: 'improve', title: 'Improve what works', outcome: 'Turn a failure into a bounded experiment and preserve what survives review.', links: [
     ['The Quality Flywheel', '/writing/quality-flywheel/', 'Move from failure evidence to experiments, release decisions, and reusable lessons.'],
     ['Building an Agent That Improves Its Own Harness', '/writing/building-an-agent-that-improves-its-own-harness/', 'Search over the harness while keeping promotion outside the optimizer.'],
