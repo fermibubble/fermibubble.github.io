@@ -1,8 +1,8 @@
 /* Loaded only on the routing essay. */
 .prose { --soft:var(--ink-soft); --tint:var(--card); --teal:#006b61; }
 [data-theme=dark] .prose { --teal:#5cdec9; }
-.prose figure { margin:36px 0; border-block:1px solid var(--line); padding:24px 0; font:16px/1.55 var(--sans); }
-.prose figure p { margin:12px 0; }
+.prose figure:where(:not(.switch-figure)) { margin:36px 0; border-block:1px solid var(--line); padding:24px 0; font:16px/1.55 var(--sans); }
+.prose figure:where(:not(.switch-figure)) p { margin:12px 0; }
 .prose figcaption { color:var(--blue); text-transform:uppercase; font:500 13px/1.6 monospace; letter-spacing:.045em; }
 .prose details { margin:22px 0; padding:16px; background:var(--paper-deep); font-size:16px; }
 .prose summary { cursor:pointer; font-weight:600; color:var(--blue); }
@@ -12,11 +12,11 @@
 .flow b { display:block; color:var(--blue); font-size:17px; }
 .flow .wide, .flow .arrow { grid-column:1/-1; text-align:center; }
 .flow .arrow { color:var(--blue); font:22px/1 monospace; }
-.prose figure table { display:table; border-collapse:collapse; font-size:15px; line-height:1.45; width:100%; text-align:right; font-variant-numeric:tabular-nums; margin:12px 0; }
+.prose figure:where(:not(.switch-figure)) table { display:table; border-collapse:collapse; font-size:15px; line-height:1.45; width:100%; text-align:right; font-variant-numeric:tabular-nums; margin:12px 0; }
 .prose caption { text-align:left; color:var(--soft); font-size:14px; padding:8px 0; }
-.prose figure :is(th,td) { padding:10px 8px; border-bottom:1px solid var(--line); font-weight:400; text-align:right; }
-.prose figure th { font-weight:500; }
-.prose figure th:first-child { text-align:left; padding-left:0; }
+.prose figure:where(:not(.switch-figure)) :is(th,td) { padding:10px 8px; border-bottom:1px solid var(--line); font-weight:400; text-align:right; }
+.prose figure:where(:not(.switch-figure)) th { font-weight:500; }
+.prose figure:where(:not(.switch-figure)) th:first-child { text-align:left; padding-left:0; }
 #strategies :is(td,th):nth-child(2) { text-align:left; }
 #strategies th:first-child { width:27%; }
 #strategies th:last-child { width:14%; white-space:nowrap; }
@@ -45,3 +45,15 @@
 #scorecard,#scorecard tfoot{font-size:13px}#scorecard td,#scorecard th{padding:8px 1px}
 }
 .article { --ink-faint:var(--ink-soft); }
+
+.prose details .switch-figure { margin:20px 0; }
+.prose .switch-figure figcaption { text-transform:none; }
+@media(max-width:760px) {
+  .prose details .switch-figure { margin-inline:-16px; background:var(--paper); }
+  .switch-figure .sw-track { display:block; width:100%; margin:4px 0 0; }
+  .switch-figure select { min-width:0; }
+}
+@media(max-width:375px) {
+  .prose .switch-figure table { font:13px/1.5 var(--sans); font-variant-numeric:tabular-nums; }
+  .prose .switch-figure :is(th,td) { padding-inline:1px; }
+}

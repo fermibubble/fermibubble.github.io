@@ -42,9 +42,9 @@ PostHog integration, privacy controls, activation status, and the private dashbo
 
 “Verdicts require Epistemics” lives in `src/epistemics.mjs`. Its illustrative checkpoint data is in `src/epistemics-incident.mjs`; `scripts/render-incident.mjs` renders all six records as readable HTML, and `src/epistemics.js` adds navigation and the topology arrows. Article styling is in `src/epistemics.css`. The earlier `/writing/epistemics-how-do-we-know/` address redirects to the renamed article.
 
-## When Should an Agent Switch to a Stronger Model?
+## When is a stronger AI model worth it?
 
-The manuscript lives in `src/essays/model-switching.html`. The build inserts three readable figures from `src/model-switching.mjs` and emits a workload CSV. The same renderers in `src/switching.js` power the local controls. The data cover the second study only. They include six disjoint workload aggregates, paired pass counts and positions at handoff. No model calls or remote data requests are needed.
+The manuscript lives in `src/essays/model-routing.html` with its conclusion in `src/article-practice.mjs`. The build inserts three expandable figures from `src/model-routing.mjs` and emits a workload CSV. The same renderers in `src/switching.js` power the local controls. The figures and CSV cover the 248-task comparison only. They include six disjoint workload aggregates, paired pass counts and positions at handoff. No model calls or remote data requests are needed.
 
 ## Unpublished editorial drafts
 

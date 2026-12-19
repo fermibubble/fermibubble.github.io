@@ -1,7 +1,6 @@
 // Publication chronology shared by articles, archives, and feeds.
 const publicationDates = {
   "model-routing": "2026-12-19",
-  "when-should-an-agent-switch-to-a-stronger-model": "2026-12-15",
   "building-an-agent-that-improves-its-own-harness": "2026-10-19",
   "implementing-progressive-disclosure-for-agent-tools": "2026-10-18",
   "before-you-build-another-agent": "2026-10-18",
@@ -47,7 +46,6 @@ const publicationTimes = Object.fromEntries([
   "the-freedom-to-try-again",
 ].map((slug) => [slug, "2026-10-03T04:52:57Z"]));
 
-publicationTimes["when-should-an-agent-switch-to-a-stronger-model"] = "2026-12-15T03:55:00+05:30";
 publicationTimes["before-you-build-another-agent"] = "2026-10-18T00:45:17Z";
 publicationTimes["building-an-agent-that-improves-its-own-harness"] = "2026-10-19T01:12:45Z";
 publicationTimes["implementing-progressive-disclosure-for-agent-tools"] = "2026-10-18T03:20:26Z";

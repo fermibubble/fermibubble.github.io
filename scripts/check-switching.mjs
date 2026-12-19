@@ -1,14 +1,18 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { figure, totals, workloadCSV } from "../src/switching.js";
-import { modelSwitching } from "../src/model-switching.mjs";
+import { modelRouting } from "../src/model-routing.mjs";
 
 const dist = new URL("../dist/", import.meta.url);
 const read = path => readFile(new URL(path, dist), "utf8");
-const url = "/writing/" + modelSwitching.slug + "/";
+const url = "/writing/" + modelRouting.slug + "/";
+const retired = "writing/when-should-an-agent-switch-to-a-stronger-model/";
+await assert.rejects(read(retired + "index.html"), {code: "ENOENT"});
 const html = await read(url.slice(1) + "index.html");
-for (const file of ["index.html", "writing/index.html", "start/index.html", "sitemap.xml", "feed.xml", "rss.xml", "atom.xml"]) {
-  assert((await read(file)).includes(url), file);
+for (const file of ["search-index.json", "index.html", "writing/index.html", "start/index.html", "sitemap.xml", "feed.xml", "rss.xml", "atom.xml"]) {
+  const page = await read(file);
+  assert(page.includes(url), file);
+  assert(!page.includes(retired), file);
 }
 for (const key of ["pairs", "timing", "results"]) {
   assert(html.includes('data-switch="' + key + '"'));
@@ -16,8 +20,10 @@ for (const key of ["pairs", "timing", "results"]) {
 assert.equal(figure("pairs", "", "").match(/class="marks"/g).length, 6);
 assert.equal(html.match(/class="marks"/g).length, 6);
 assert.equal(html.match(/class="mark m\d"/g).length, 248 + 4);
-assert(html.includes("36.94% less time and 42.57% less inference"));
-assert(html.includes("241 passes out of 248"));
+for (const label of ["Time–Cost RL", "Rescue Balance", "Calculated Patience", "5.39", "31 of 34", "All 288 happened on call 2", "model-switching.csv"]) {
+  assert(html.includes(label), label);
+}
+assert(html.includes("241 passes"));
 assert.equal(await read("assets/downloads/model-switching.csv"), workloadCSV());
 assert.equal(workloadCSV().trim().split("\n").length, 49);
 const all = totals(0);

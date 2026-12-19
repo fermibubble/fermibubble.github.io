@@ -7,7 +7,9 @@
 <p>History also has a price. A model can reuse parts of a conversation it has already processed. Switching can mean paying to read them again. <a href="https://arxiv.org/abs/2611.10848">MultiTurnRoute</a> (November 2026) factors that reuse into the choice. <a href="https://arxiv.org/abs/2612.10269">Relay-Router</a> (December 2026) reported about 42% lower average cost across three model pairs on its benchmark. The saving I care about is the one that survives the entire job, including repairs.</p>
 <h2 id="question">Why I tried routing</h2>
 <p>If I could leave the lookups to a cheaper model, how much would I save? I wanted to cut average agent time by more than 20% and total cost by more than 30% while losing less than two percentage points of accuracy. My switching strategies started with the faster, cheaper Gemini 3.5 Flash-Lite. Once they handed off to Gemini 4 Carbon, the stronger model finished the job.</p>
-<p>The most accurate of the first six routers cut average agent time by 37% and estimated model costs by 43% compared with using Carbon throughout. Yet <strong>it still called Carbon on 241 of 248 tasks.</strong></p>
+<p>My first test looked like a win. On 288 synthetic calendar tasks, a supervised router passed 276 to Carbon’s 273. Then I counted the handoffs. <strong>All 288 happened on call 2.</strong> Every job began by listing events. Flash-Lite did the lookup and Carbon took over. All three extra passes came from one family of tasks. I could have written that schedule in one line. Better yet, why pay a model to list events when the software can do it directly?</p>
+<p>So I took away the compulsory lookup. In the next comparison, some requests came with all the evidence. Others took several reads. I also separated proposing an edit from confirming it. Now the next call might fetch a record or commit a mistake.</p>
+<p>On those 248 tasks, the most accurate router cut average agent time by 37% and estimated model costs by 43% compared with using Carbon throughout. Yet <strong>it still called Carbon on 241 of 248 tasks.</strong></p>
 <p>I could buy fewer expensive calls. I couldn’t establish all three targets. I had inference prices, but no complete operating bill. That left a harder question. <strong>Which jobs could I leave entirely to the cheaper model?</strong></p>
 <h2 id="eight">Can you beat a roll of the dice?</h2>
 <p>I ran two fixed models and six switching strategies once each on the same 248 tasks. For an exchange, a convincing reply buys you nothing if the wrong item changes. I checked the work the agent left behind.</p>
@@ -28,6 +30,14 @@
 <tr><th scope="row">Sequential RL</th><td>Learn from later outcomes. Reconsider after each fast step.</td><td>236</td></tr>
 </tbody></table>
 <p>Random escalation beat three of the five other routers. Its odds came from how often the hand-written rule switched at each stage of training tasks.</p>
+<details><summary>Which jobs changed the result? Explore all eight strategies</summary>
+<p>All seven of Carbon’s failures came from 12 airline reports, three booking inquiries presented four ways. I’d added the filing requirement myself. Five of those failures hit the output limit. Leave those reports out and Carbon passed 236 of 236, Bayesian stopping 232 and sequential RL 229. I kept the reports in the totals.</p>
+<p>On the 60 fictional reasoning tasks, Carbon passed 60, stopping 56 and RL 53. Take those out instead and both routers passed 183 of 188. The mix of jobs can decide which router looks better.</p>
+<!-- results -->
+<p><a href="/assets/downloads/model-switching.csv" download>Download all six workload breakdowns (CSV)</a></p>
+<p>The routers bought different amounts of help. Neither stopping nor sequential RL came within 10% of random escalation on both Carbon calls and inference spending in any panel. These results compare whole strategies. They can’t isolate the value of timing.</p>
+<p>The 30% cost target left room for about 0.46 US cents per task beyond Bayesian stopping’s inference bill. Charge it the full $14.63 of training inference and it takes roughly 3,200 jobs to spread that expense below the allowance, assuming the same mix and no other overhead.</p>
+</details>
 <details><summary>How Bayesian stopping decided when to switch</summary>
 <p>After one fast call in a particular situation, Carbon succeeded in 86 of 89 training examples. To keep small samples from looking too certain, the model starts with the equivalent of one success and one failure. Its estimate becomes 87 out of 91.</p>
 <div class="flow">
@@ -40,8 +50,19 @@
 <p>Bayesian stopping delivered the 43% saving on estimated model costs. At each turn it weighed paying for Carbon now against buying one more cheap call and keeping the choice open.</p>
 <p>The contextual bandit got just one chance to choose. When a trigger fired, such as a proposed edit, it picked a model for the rest of the job. It factored in time and cost and gave uncertain options a bonus. Across these decisions, it always picked the same model it would have picked on predicted success alone.</p>
 <p>Why pursue reinforcement learning (RL), which learns from the consequences of decisions? Bayesian stopping and sequential RL both passed all 52 airline and retail changes. RL averaged 18.5 seconds against 24.5 for stopping. Just three workflows accounted for 92% of that edge. Would the advantage hold up elsewhere?</p>
+<p>Line up the two routers’ answers and a different limit appears. They both passed 234 jobs. Stopping alone passed five, RL alone passed two and both failed seven. <strong>Even if I could peek at the grades and pick the better answer every time, I’d get 241 passes.</strong> That ties Carbon’s total, but trades four jobs it solved for four it missed.</p>
+<details><summary>See where the routers disagreed</summary>
+<p>This is hindsight on two recorded attempts. For the seven shared failures, picking a different answer from the pair can’t help. I’d need a different attempt.</p>
+<!-- pairs -->
+</details>
 <h2 id="ninth">Can Flash-Lite finish?</h2>
-<p>Imagine a router that hands every job to Carbon on call 2, right after Flash-Lite’s first turn. You save the price difference on one call. You could write that schedule in a line of code.</p>
+<p>The calendar shortcut had saved one expensive call. On the more varied tasks, Bayesian stopping cut Carbon’s calls from 975 to 725. But even a precise instruction like “switch after two calls” leaves out something important. <strong>What has the agent already done?</strong></p>
+<p>Of the 136 times stopping handed over after two Flash-Lite calls, 71 had no pending proposal or prior write attempt, 62 had an edit waiting for review and three had already tried to write. Same clock, very different chances to help.</p>
+<details><summary>What Carbon inherited and how I tested one more call</summary>
+<!-- timing -->
+<p>During training I used <a href="/writing/checkpoint-replay-for-agent-evaluation/">checkpoint replay</a>. At 294 sampled decisions across 139 jobs I copied the conversation, pending edits and tool state. I ran three continuations in isolation, in shuffled order. Flash-Lite alone passed 170. Switching immediately passed 285. Giving Flash-Lite one more call and then switching if needed passed 274.</p>
+<p>That last comparison asks whether I needed Carbon <em>yet</em>. At the first opportunity, switching now beat waiting three times and lost four. With an edit pending it won twelve and lost four. Those groups overlap, and both uncertainty intervals included zero. I deliberately sampled proposals and recovery attempts. These counts can’t tell you how often your traffic needs help.</p>
+</details>
 <p>Now suppose the first lookup settles the refund question. Why hand it off at all? <strong>The point of waiting is to learn something that might change your mind.</strong> A dynamic router can keep Flash-Lite on the job and reconsider after the next call.</p>
 <p>The original sequential RL router switched on call 2 in 130 of 248 tasks. On a separate set of longer τ² conversations, the routers saw far more remaining steps than they’d seen in training. Three RL variants stayed on Flash-Lite throughout all 50 fully graded cases.</p>
 <p>Retraining for longer conversations brought back the call 2 problem. One version updated its scores as it went, yet it switched at the first opportunity on every graded run. The updates never changed a choice.</p>

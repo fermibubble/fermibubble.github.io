@@ -42,6 +42,7 @@ const publicationPath = (item) => noteItems.has(item) ? `/notes/${item.slug}/` :
 const publicationTimestamp = (item) => item.publishedAt ?? `${item.date}T12:00:00Z`;
 const publicationFormat = (item) => item.draft ? 'Draft' : noteItems.has(item) ? 'Short note' : item.seriesOverview ? 'Collection' : 'Essay';
 const retiredPaths = [
+  "writing/when-should-an-agent-switch-to-a-stronger-model/index.html",
   "writing/judgment-under-uncertainty",
   "writing/rollouts-are-decision-problems",
   "notes/why-agent-verifiers-fail",
@@ -318,7 +319,7 @@ function footer() {
 function layout({ title, description, active, content, article = false, incident = false, series = false, path = "/" }) {
   const evalGuide = path.startsWith("/writing/how-to-write-and-score-an-agent-eval/");
   const quality = path.startsWith("/writing/quality-flywheel/");
-  const switching = path === "/writing/when-should-an-agent-switch-to-a-stronger-model/";
+  const switching = path === "/writing/model-routing/";
   const agentArchitecture = path === "/writing/before-you-build-another-agent/";
   const pageTitle = title ? `${title} — ${site.name}` : site.title;
   const typography = article
@@ -346,7 +347,7 @@ function layout({ title, description, active, content, article = false, incident
     <link rel="stylesheet" href="/assets/editorial.css">
     <link rel="stylesheet" href="/assets/diagram.css">${agentArchitecture ? '\n    <link rel="stylesheet" href="/assets/agent-architecture.css">\n    <script type="module" src="/assets/agent-delegation.js"></script>' : ""}
     <link rel="stylesheet" href="/assets/typography.css?v=20261003-collections">${quality ? '\n    <link rel="stylesheet" href="/assets/quality.css?v=20261004-revision">\n    <script type="module" src="/assets/quality.js"></script>' : ""}
-    ${path === "/writing/model-routing/" ? '<link rel="stylesheet" href="/assets/model-routing.css">' : ""}${switching ? '<link rel="stylesheet" href="/assets/switching.css">\n    <script type="module" src="/assets/switching.js"></script>\n    ' : ""}<script>try{const t=localStorage.getItem('cm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+    ${switching ? '<link rel="stylesheet" href="/assets/model-routing.css">\n    <link rel="stylesheet" href="/assets/switching.css">\n    <script type="module" src="/assets/switching.js"></script>\n    ' : ""}<script>try{const t=localStorage.getItem('cm-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
     ${evalGuide ? '<link rel="stylesheet" href="/assets/eval-writing.css">\n    <script type="module" src="/assets/eval-scores.js"></script>\n    ' : ""}<script type="module" src="/assets/site.js"></script>${incident ? '\n    <script type="module" src="/assets/epistemics.js"></script>' : ""}${series ? '\n    <script type="module" src="/assets/principles.js"></script>' : ""}
     ${draftPreview ? "" : '<script type="module" src="/assets/analytics.js"></script>'}
   </head>
