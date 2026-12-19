@@ -418,7 +418,7 @@ function homePage() {
           ${recentWriting
             .map(
               (item) => `<a class="note-row" href="${publicationPath(item)}">
-                <span class="recent-meta"><time datetime="${item.date}">${item.displayDate.replace(", 2026", "")}</time><span class="publication-kind">${publicationFormat(item)}</span></span>
+                <span class="recent-meta"><time datetime="${item.date}">${item.displayDate.replace(", 2026", "")}</time><span class="publication-kind">${item.showTopicOnHome ? escapeHtml(item.eyebrow) : publicationFormat(item)}</span></span>
                 <span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.description)}</small></span>
                 <span class="note-time">${item.seriesOverview ? `${seriesFor(item).essays.reduce((sum, chapter) => sum + parseInt(chapter.readTime), 0)} min collection` : item.readTime}</span>
                 <span class="note-arrow">${icon.arrow}</span>
