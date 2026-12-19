@@ -1,5 +1,6 @@
 // Publication chronology shared by articles, archives, and feeds.
 const publicationDates = {
+  "model-routing": "2026-12-19",
   "when-should-an-agent-switch-to-a-stronger-model": "2026-12-15",
   "building-an-agent-that-improves-its-own-harness": "2026-10-19",
   "implementing-progressive-disclosure-for-agent-tools": "2026-10-18",

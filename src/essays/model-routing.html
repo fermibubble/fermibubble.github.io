@@ -1,0 +1,116 @@
+<p>Suppose an AI agent takes ten steps to resolve a customer’s refund. Nine are routine lookups. One requires judgment about a policy exception. Do you pay for your strongest model ten times?</p>
+<p>A <strong>model router</strong> chooses which model does the work. The catch is that you rarely know which step needs judgment until the agent gets there. Switch too early and you pay more. Switch too late and the refund may already have gone through.</p>
+
+<h2 id="research">What does the router know?</h2>
+<p>One place to start is the request itself. <a href="https://arxiv.org/abs/2406.18665">RouteLLM</a> (June 2024) used human preferences between answers to learn when a stronger model was worth calling.</p>
+<p>Now try routing “Do the same for March.” You need to know what happened in February. In <a href="https://arxiv.org/abs/2610.19292">Whose turn is it?</a> (October 2026), spreadsheet agents passed more tasks when the router could see the conversation history, even at the same rate of sending work to the cheaper model.</p>
+<p>History also has a price. A model can reuse parts of a conversation it has already processed. Switching can mean paying to read them again. <a href="https://arxiv.org/abs/2611.10848">MultiTurnRoute</a> (November 2026) factors that reuse into the choice. <a href="https://arxiv.org/abs/2612.10269">Relay-Router</a> (December 2026) reported about 42% lower average cost across three model pairs on its benchmark. The saving I care about is the one that survives the entire job, including repairs.</p>
+<h2 id="question">Why I tried routing</h2>
+<p>If I could leave the lookups to a cheaper model, how much would I save? I wanted to cut average agent time by more than 20% and total cost by more than 30% while losing less than two percentage points of accuracy. My switching strategies started with the faster, cheaper Gemini 3.5 Flash-Lite. Once they handed off to Gemini 4 Carbon, the stronger model finished the job.</p>
+<p>The most accurate of the first six routers cut average agent time by 37% and estimated model costs by 43% compared with using Carbon throughout. Yet <strong>it still called Carbon on 241 of 248 tasks.</strong></p>
+<p>I could buy fewer expensive calls. I couldn’t establish all three targets. I had inference prices, but no complete operating bill. That left a harder question. <strong>Which jobs could I leave entirely to the cheaper model?</strong></p>
+<h2 id="eight">Can you beat a roll of the dice?</h2>
+<p>I ran two fixed models and six switching strategies once each on the same 248 tasks. For an exchange, a convincing reply buys you nothing if the wrong item changes. I checked the work the agent left behind.</p>
+<details><summary>Where the 248 tasks came from and how I kept runs separate</summary>
+<p><a href="https://github.com/sierra-research/tau2-bench">Sierra’s τ²-bench</a> tests agents that use tools while talking to a simulated customer. For 64 tasks I borrowed airline and retail workflows from its training set, such as adding bags or exchanging an item. I built local accounts, scripted replies and checked the resulting records. Even information requests required filing a report. The opening refund is an illustration.</p>
+<p><a href="https://github.com/ServiceNow/EnterpriseOps-Gym">ServiceNow’s EnterpriseOps-Gym</a> tests work in business applications. I masked records for 32 queues and varied how many lookups exposed the evidence, giving 96 tasks. Four more used its IT service and database checks with rewritten prompts and narrower tools. I added 24 dispatch tasks and 60 variations on 20 fictional problems. Related variants share evidence. These are local results, not official benchmark scores.</p>
+<p>Each strategy got the same tools and limits for a given task. Edits needed a separate confirmation. I graded each run, reset the environment and checked its starting state. The routers could count reads, errors, repeated actions, pending edits, risk words and remaining turns as they happened. The answer key stayed with the grader. One run per strategy gives no measure of repeatability.</p></details>
+<figure><figcaption>01　/　Same tasks, eight strategies</figcaption>
+<table id="strategies"><caption>Tasks passed out of 248 for each approach</caption>
+<thead><tr><th scope="col">Approach</th><th scope="col">How it decides</th><th scope="col">Passes</th></tr></thead><tbody>
+<tr><th scope="row">Flash-Lite</th><td>Use the fast model throughout.</td><td>160</td></tr>
+<tr><th scope="row">Carbon</th><td>Use the stronger model throughout.</td><td>241</td></tr>
+<tr><th scope="row">Random escalation</th><td>Roll the dice. The odds depend on the step and the budget.</td><td>230</td></tr>
+<tr><th scope="row">Heuristic</th><td>Switch when warning signs cross a threshold.</td><td>216</td></tr>
+<tr><th scope="row">Supervised learning</th><td>Predict whether switching beats waiting or staying fast.</td><td>202</td></tr>
+<tr class="hot"><th scope="row">Bayesian stopping</th><td>Use past outcomes to price the option of waiting.</td><td>239</td></tr>
+<tr><th scope="row">Contextual bandit</th><td>Choose once, giving uncertain options a bonus.</td><td>227</td></tr>
+<tr><th scope="row">Sequential RL</th><td>Learn from later outcomes. Reconsider after each fast step.</td><td>236</td></tr>
+</tbody></table>
+<p>Random escalation beat three of the five other routers. Its odds came from how often the hand-written rule switched at each stage of training tasks.</p>
+<details><summary>How Bayesian stopping decided when to switch</summary>
+<p>After one fast call in a particular situation, Carbon succeeded in 86 of 89 training examples. To keep small samples from looking too certain, the model starts with the equivalent of one success and one failure. Its estimate becomes 87 out of 91.</p>
+<div class="flow">
+<div class="wide"><b>Same situation, two choices</b>One call completed · still reading · risk flag on</div>
+<span class="arrow" aria-hidden="true">↙　　　↘</span>
+<div><b>Switch now</b>Start with 87/91. Subtract the price of Carbon’s remaining work.</div>
+<div><b>Wait</b>Pay for one fast step. Count the outcome if done, or the value of the next choice.</div>
+<span class="arrow" aria-hidden="true">↘　　　↙</span>
+<div class="wide"><b>Choose the higher score</b>Standard prices gave switching 0.926 and waiting 0.921. With four times the penalties for time and money, waiting won 0.860 to 0.835.</div></div></details></figure>
+<p>Bayesian stopping delivered the 43% saving on estimated model costs. At each turn it weighed paying for Carbon now against buying one more cheap call and keeping the choice open.</p>
+<p>The contextual bandit got just one chance to choose. When a trigger fired, such as a proposed edit, it picked a model for the rest of the job. It factored in time and cost and gave uncertain options a bonus. Across these decisions, it always picked the same model it would have picked on predicted success alone.</p>
+<p>Why pursue reinforcement learning (RL), which learns from the consequences of decisions? Bayesian stopping and sequential RL both passed all 52 airline and retail changes. RL averaged 18.5 seconds against 24.5 for stopping. Just three workflows accounted for 92% of that edge. Would the advantage hold up elsewhere?</p>
+<h2 id="ninth">Can Flash-Lite finish?</h2>
+<p>Imagine a router that hands every job to Carbon on call 2, right after Flash-Lite’s first turn. You save the price difference on one call. You could write that schedule in a line of code.</p>
+<p>Now suppose the first lookup settles the refund question. Why hand it off at all? <strong>The point of waiting is to learn something that might change your mind.</strong> A dynamic router can keep Flash-Lite on the job and reconsider after the next call.</p>
+<p>The original sequential RL router switched on call 2 in 130 of 248 tasks. On a separate set of longer τ² conversations, the routers saw far more remaining steps than they’d seen in training. Three RL variants stayed on Flash-Lite throughout all 50 fully graded cases.</p>
+<p>Retraining for longer conversations brought back the call 2 problem. One version updated its scores as it went, yet it switched at the first opportunity on every graded run. The updates never changed a choice.</p>
+<p>I tried training on a wider mix of customer problems. The resulting router, <strong>Time–Cost RL</strong>, compared switching with waiting, subtracting time and cost from expected success. Saving 50 seconds was worth ten percentage points of predicted success at the same cost.</p>
+<p>On a separate 76-task τ²-bench test with a simulated user and the original scorer, it switched on call 2 in 32 of 47 matched conversations, later in seven and never in eight. Mean elapsed time fell 43% against saved Carbon runs. But it passed 35 of 47 to Carbon’s 41. Even giving it all 29 missing grades couldn’t bring the loss within two points.</p>
+<p>I’d been asking when a handoff was worth the price. I wanted to give Flash-Lite more time without missing the chance to help. <strong>Can Flash-Lite still finish the job? If I give it one more call, can Carbon still rescue it?</strong></p>
+<p>Those questions shaped my ninth approach, a family of routers trained to put success first. I tested it on 60 previously seen development scenarios, outside the 248-task comparison.</p>
+<figure id="training"><figcaption>02　/　How I trained the router</figcaption>
+<h3>Start with the ending and work backward</h3>
+<p>In one public τ²-bench telecom task, Flash-Lite failed on its own. I replayed the conversation up to different points and let Carbon finish from each one.</p>
+<div class="flow">
+<div class="wide"><b>First Carbon call</b>Call 6 passed　·　Call 7 passed　·　Call 8 failed</div>
+<span class="arrow" aria-hidden="true">↓</span>
+<div class="wide"><b>At call 7, switch</b>It’s the last observed chance to pass. Every remaining option failed.</div>
+<span class="arrow" aria-hidden="true">↓</span>
+<div class="wide"><b>At call 6, waiting is still possible</b>Switching works, but another fast call leaves a winning option at 7.</div></div>
+<p>I trained the router to recognize these patterns from the conversation so far. It can’t see the endings when it decides. In fact, the final rule switched at call 3 here. Each branch ran once, so the last observed chance could change on a repeat.</p></figure>
+<details><summary>How I replayed the same decision without giving away the ending</summary>
+<p>I used 32 public τ²-bench tasks and 28 local extensions, evenly split overall across airline, retail and telecom. I tried 60 Flash-Lite runs and 59 Carbon controls. From 41 completed Flash-Lite runs I tested 336 different handoff points. Those paths share a beginning, so they aren’t 336 independent customers.</p>
+<p>The protocol required a fresh worker to reconstruct the conversation and check the visible inputs, counters, text representation and environment state before Carbon took over. The router got a numerical summary of selected messages, including the opening and latest requests and recent tool activity. It also got the call number, remaining step budget and counts of user messages, assistant messages, tool replies and tool errors. It saw neither the actual length ahead nor a domain label, future reply or grade.</p>
+<p>The training examples used real endings. To predict a new case, I trained the rescue model on other scenarios. I kept each scenario’s branches together across five splits. At evaluation I followed a router’s choices forward offline, then looked up the selected ending. No learning took place during that replay. I left missing or disputed outcomes unknown. A narrow grading adjustment accepted equivalent decimal spellings in telecom bills when the other checks agreed. I kept the original grades separately. The saved numbers let me check the decisions again, but they can’t independently reconstruct the private conversations.</p></details>
+<p>Only 34 of the 60 scenarios had usable results across the comparison. Flash-Lite passed 17 on its own. Carbon passed 16 of those and all 17 that Flash-Lite missed. That’s one attempt per model per case. I can say which model passed that day, not which would pass consistently.</p>
+<p>I called my first attempt <strong>Rescue Balance</strong>. It weighed the danger of missing the last chance to recover against the danger of spoiling a win. Waiting could work in two ways. Flash-Lite could finish the job, or Carbon could still rescue it later.</p>
+<p>Instead of waiting longer, this router handed off 30 of 34 jobs, including 13 of the 17 Flash-Lite wins. On ten of those 13 it rated switching no higher than waiting. Four of five training splits had picked a negative threshold. Even a weak case for switching could clear it.</p>
+<p>I kept the predictions and changed what it took to switch. I call this router <strong>Calculated Patience</strong>.</p>
+<ul class="rule">
+<li><strong>Advantage.</strong> Does handing off to Carbon score higher than waiting?</li>
+<li><strong>Urgency.</strong> Does the risk of losing our chance to recover outweigh the risk of spoiling a win?</li>
+</ul>
+<p>Calculated Patience switches as soon as both advantage and urgency clear their thresholds, even at the first opportunity. Otherwise Flash-Lite gets another call. I tuned the required margins on training cases. The scores measure relative strength, so I wouldn’t read them as probabilities.</p>
+<h2 id="results">Where the extra win came from</h2>
+<p>On the same 34 jobs, Time–Cost RL handed off 24 times and Rescue Balance handed off 30. <strong>Calculated Patience handed off just 18 times, 7 on call 2 and 11 later.</strong> Flash-Lite finished the other 16 jobs. Across those 18 handoffs, Carbon took over at call 5.39 on average, up from 3.38 for Time–Cost RL.</p>
+<p>There’s a difference between <em>leaving a win alone</em> and <em>keeping it</em>. Take a job Flash-Lite passed on its own. If Carbon took over and passed too, the router kept the win. If Flash-Lite finished unaided, the router also saved the expense of a handoff.</p>
+<figure id="comparison"><figcaption>03　/　34 matched development cases</figcaption>
+<table id="scorecard" aria-describedby="call-key resource-key">
+<caption>Same 34 jobs, three routers</caption>
+<thead><tr><th scope="col">Measure</th><th scope="col">Time–Cost RL</th><th scope="col">Rescue Balance</th><th scope="col">Calculated Patience</th></tr></thead>
+<tbody>
+<tr><th scope="row">Handoffs on call 2</th><td>18</td><td>20</td><td>7</td></tr>
+<tr><th scope="row">Handoffs after call 2</th><td>6</td><td>10</td><td>11</td></tr>
+<tr><th scope="row">No handoff</th><td>10</td><td>4</td><td>16</td></tr>
+<tr><th scope="row">Total handoffs</th><td>24</td><td>30</td><td>18</td></tr>
+<tr><th scope="row">Mean call at handoff</th><td>3.38</td><td>3.33</td><td>5.39</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row">Flash-Lite wins left alone (of 17)</th><td>8</td><td>4</td><td>14</td></tr>
+<tr><th scope="row">Flash-Lite wins kept (of 17)</th><td>16</td><td>15</td><td>17</td></tr>
+<tr><th scope="row">Failures rescued (of 17)</th><td>14</td><td>15</td><td>14</td></tr>
+<tr><th scope="row">Total passes (of 34)</th><td>30</td><td>30</td><td>31</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row">Mean model-call time (s)</th><td>145.01</td><td>209.54</td><td>145.95</td></tr>
+<tr><th scope="row">Mean estimated cost (USD)</th><td>0.11634</td><td>0.14342</td><td>0.10412</td></tr>
+</tbody>
+<tfoot>
+<tr><th scope="row" id="Flash-Lite-only">Flash-Lite alone</th><td colspan="3" headers="Flash-Lite-only">17/34 passes · 19.14 s · $0.00953</td></tr>
+<tr><th scope="row" id="Carbon-only">Carbon alone</th><td colspan="3" headers="Carbon-only">33/34 passes · 255.06 s · $0.17849</td></tr>
+</tfoot>
+</table>
+<p id="call-key"><strong>Call 2</strong> is Carbon’s first chance to take over. Only agent calls count. Each mean handoff call covers just the jobs that switched.</p>
+<p id="resource-key">Time and cost are averages per job across all 34, including simulated customer calls. Model-call time excludes queues and grading. It doesn’t measure how long a customer waited.</p></figure>
+<p><strong>31 of 34 was my best result among the routers on this replay.</strong> Carbon from the start still passed 33. Time–Cost RL and Calculated Patience each rescued 14 failures. The extra pass came from keeping all 17 Flash-Lite wins instead of 16.</p>
+<p>Time–Cost RL handed five of those wins to Carbon at the first opportunity. Calculated Patience left 14 of 17 alone. It handed off the other three on calls 4, 6 and 6. All three passed.</p>
+<p>Could the average have shifted just because different jobs switched? On the 16 jobs where both switched, the mean still moved from call 3.13 to 5.06. Eight handoffs came later, seven stayed put and one came earlier.</p>
+<p>Waiting also had a downside. Take the 17 jobs that only Carbon passed in the fixed-model runs. Calculated Patience switched seven times on call 2 and eight times later. It left two jobs with Flash-Lite. Both failed. On a third job, a retail task, it waited until call 16. The last handoff I saw work was at call 8.</p>
+<p>That didn’t establish an optimal time to switch. Calculated Patience hit the last observed successful handoff just twice in the 14 cases where I could identify it. Ten earlier handoffs worked. I can’t tell how much of that extra spending was insurance and how much was waste. And I designed Calculated Patience <em>after</em> seeing the first results.</p>
+<details><summary>All 18 handoffs and what the averages hide</summary>
+<p>Calculated Patience switched seven times on call 2, once each on 3, 4 and 5, twice on 6, three times on 8 and once each on 9, 10 and 16. That’s 97 divided by 18. One late failure pulls the mean up. Time–Cost RL totaled 81 across 24 handoffs and Rescue Balance totaled 100 across 30.</p>
+<p>In another telecom case, handing off at 8 worked and 9 failed. Calculated Patience picked 8. In the retail case, switching at 2 failed, 4 worked and 5 failed. Timing can be uneven even within a job. One attempt at each point can’t tell us whether a repeat would produce the same pattern.</p></details>
+<details id="limits"><summary>How much can one extra win tell us?</summary>
+<p>Against Time–Cost RL, Calculated Patience gained two tasks and lost one. The estimated change was +2.9 percentage points, with an exploratory 95% interval from −5.9 to +11.8. A simpler rule based only on the department passed 27 of 34.</p>
+<p>Compared with Time–Cost RL, Calculated Patience cost about 1.2 cents less per job but used 0.94 more model-call seconds on average. Neither difference was conclusive. The final model trained on all the data still needs an independent test.</p></details>

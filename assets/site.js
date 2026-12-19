@@ -1,4 +1,4 @@
-import { searchEntries } from "./search.js?v=0caa924a1cdb01b5";
+import { searchEntries } from "./search.js?v=3e849f71ca2cd9e5";
 const root = document.documentElement;
 const header = document.querySelector("[data-header]");
 const nav = document.querySelector("[data-nav]");
@@ -39,7 +39,7 @@ const status = document.querySelector('[data-search-status]');
 async function loadIndex() {
   if (index.length) return index;
   try {
-    const response = await fetch('/search-index.json?v=0caa924a1cdb01b5');
+    const response = await fetch('/search-index.json?v=3e849f71ca2cd9e5');
     if (!response.ok) throw new Error('Search unavailable');
     index = await response.json(); indexError = false;
   } catch (_) { indexError = true; }

@@ -1,0 +1,47 @@
+/* Loaded only on the routing essay. */
+.prose { --soft:var(--ink-soft); --tint:var(--card); --teal:#006b61; }
+[data-theme=dark] .prose { --teal:#5cdec9; }
+.prose figure { margin:36px 0; border-block:1px solid var(--line); padding:24px 0; font:16px/1.55 var(--sans); }
+.prose figure p { margin:12px 0; }
+.prose figcaption { color:var(--blue); text-transform:uppercase; font:500 13px/1.6 monospace; letter-spacing:.045em; }
+.prose details { margin:22px 0; padding:16px; background:var(--paper-deep); font-size:16px; }
+.prose summary { cursor:pointer; font-weight:600; color:var(--blue); }
+.prose summary:focus-visible { outline:2px solid var(--blue); outline-offset:4px; }
+.prose .flow { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:20px 0; }
+.flow>div { background:var(--tint); padding:14px 16px; border-top:2px solid var(--blue); font-size:15px; overflow-wrap:anywhere; }
+.flow b { display:block; color:var(--blue); font-size:17px; }
+.flow .wide, .flow .arrow { grid-column:1/-1; text-align:center; }
+.flow .arrow { color:var(--blue); font:22px/1 monospace; }
+.prose figure table { display:table; border-collapse:collapse; font-size:15px; line-height:1.45; width:100%; text-align:right; font-variant-numeric:tabular-nums; margin:12px 0; }
+.prose caption { text-align:left; color:var(--soft); font-size:14px; padding:8px 0; }
+.prose figure :is(th,td) { padding:10px 8px; border-bottom:1px solid var(--line); font-weight:400; text-align:right; }
+.prose figure th { font-weight:500; }
+.prose figure th:first-child { text-align:left; padding-left:0; }
+#strategies :is(td,th):nth-child(2) { text-align:left; }
+#strategies th:first-child { width:27%; }
+#strategies th:last-child { width:14%; white-space:nowrap; }
+#strategies tr.hot>* { background:var(--tint); color:var(--blue); }
+@media(max-width:640px) {
+  #strategies td,#strategies th { font-size:14px; padding:10px 4px; overflow-wrap:anywhere; }
+  .prose .flow { gap:8px; }
+  .flow>div { padding:10px; font-size:14px; }
+  .flow b { font-size:16px; }
+}
+#scorecard{white-space:normal;table-layout:fixed;font-size:16px;line-height:1.35}
+#scorecard th:first-child{text-wrap:balance;position:static;width:34%}
+#scorecard :is(thead,tbody) tr>:last-child{background:var(--tint);color:var(--teal);font-weight:500}
+#scorecard tbody+tbody,#scorecard tfoot{border-top:2px solid var(--soft)}
+#scorecard tbody:not(:last-of-type) tr:last-child>*{font-weight:600}
+#scorecard tfoot{color:var(--soft);font-size:15px}
+#comparison p{font-size:15px;color:var(--soft)}
+#scorecard caption{font-size:19px;font-weight:500;color:var(--ink);padding-bottom:16px}
+@media(max-width:580px){
+#scorecard{font-size:14px}#scorecard td,#scorecard th{padding:9px 3px}
+#scorecard th:first-child{width:31%;padding-left:0}
+#scorecard thead th:last-child{width:26%}
+#scorecard tfoot{font-size:14px}
+}
+@media(max-width:365px){
+#scorecard,#scorecard tfoot{font-size:13px}#scorecard td,#scorecard th{padding:8px 1px}
+}
+.article { --ink-faint:var(--ink-soft); }
