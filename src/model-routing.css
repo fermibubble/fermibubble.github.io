@@ -1,8 +1,8 @@
 /* Loaded only on the routing essay. */
 .prose { --soft:var(--ink-soft); --tint:var(--card); --teal:#006b61; }
 [data-theme=dark] .prose { --teal:#5cdec9; }
-.prose figure:where(:not(.switch-figure)) { margin:36px 0; border-block:1px solid var(--line); padding:24px 0; font:16px/1.55 var(--sans); }
-.prose figure:where(:not(.switch-figure)) p { margin:12px 0; }
+.prose figure { margin:36px 0; border-block:1px solid var(--line); padding:24px 0; font:16px/1.55 var(--sans); }
+.prose figure p { margin:12px 0; }
 .prose figcaption { color:var(--blue); text-transform:uppercase; font:500 13px/1.6 monospace; letter-spacing:.045em; }
 .prose details { margin:22px 0; padding:16px; background:var(--paper-deep); font-size:16px; }
 .prose summary { cursor:pointer; font-weight:600; color:var(--blue); }
@@ -12,15 +12,14 @@
 .flow b { display:block; color:var(--blue); font-size:17px; }
 .flow .wide, .flow .arrow { grid-column:1/-1; text-align:center; }
 .flow .arrow { color:var(--blue); font:22px/1 monospace; }
-.prose figure:where(:not(.switch-figure)) table { display:table; border-collapse:collapse; font-size:15px; line-height:1.45; width:100%; text-align:right; font-variant-numeric:tabular-nums; margin:12px 0; }
+.prose figure table { display:table; border-collapse:collapse; font-size:15px; line-height:1.45; width:100%; text-align:right; font-variant-numeric:tabular-nums; margin:12px 0; }
 .prose caption { text-align:left; color:var(--soft); font-size:14px; padding:8px 0; }
-.prose figure:where(:not(.switch-figure)) :is(th,td) { padding:10px 8px; border-bottom:1px solid var(--line); font-weight:400; text-align:right; }
-.prose figure:where(:not(.switch-figure)) th { font-weight:500; }
-.prose figure:where(:not(.switch-figure)) th:first-child { text-align:left; padding-left:0; }
+.prose figure :is(th,td) { padding:10px 8px; border-bottom:1px solid var(--line); font-weight:400; text-align:right; }
+.prose figure th { font-weight:500; }
+.prose figure th:first-child { text-align:left; padding-left:0; }
 #strategies :is(td,th):nth-child(2) { text-align:left; }
 #strategies th:first-child { width:27%; }
 #strategies th:last-child { width:14%; white-space:nowrap; }
-#strategies tr.hot>* { background:var(--tint); color:var(--blue); }
 @media(max-width:640px) {
   #strategies td,#strategies th { font-size:14px; padding:10px 4px; overflow-wrap:anywhere; }
   .prose .flow { gap:8px; }
@@ -29,7 +28,7 @@
 }
 #scorecard{white-space:normal;table-layout:fixed;font-size:16px;line-height:1.35}
 #scorecard th:first-child{text-wrap:balance;position:static;width:34%}
-#scorecard :is(thead,tbody) tr>:last-child{background:var(--tint);color:var(--teal);font-weight:500}
+#scorecard tbody tr.key-result>*{background:var(--tint);color:var(--ink);font-weight:600}
 #scorecard tbody+tbody,#scorecard tfoot{border-top:2px solid var(--soft)}
 #scorecard tbody:not(:last-of-type) tr:last-child>*{font-weight:600}
 #scorecard tfoot{color:var(--soft);font-size:15px}
@@ -46,14 +45,124 @@
 }
 .article { --ink-faint:var(--ink-soft); }
 
-.prose details .switch-figure { margin:20px 0; }
-.prose .switch-figure figcaption { text-transform:none; }
-@media(max-width:760px) {
-  .prose details .switch-figure { margin-inline:-16px; background:var(--paper); }
-  .switch-figure .sw-track { display:block; width:100%; margin:4px 0 0; }
-  .switch-figure select { min-width:0; }
+
+.technical-article .article-header h1 em { display: inline-block; text-wrap: balance; }
+.technical-article .article-meta, .technical-article .article-back { color: var(--ink-soft); }
+@media (max-width: 440px) {
+  .technical-article .article-meta { gap: 8px; font-size: 11px; }
+  .technical-article .article-meta > *:not(:last-child)::after { margin-left: 8px; }
 }
-@media(max-width:375px) {
-  .prose .switch-figure table { font:13px/1.5 var(--sans); font-variant-numeric:tabular-nums; }
-  .prose .switch-figure :is(th,td) { padding-inline:1px; }
+
+.diagram{margin:36px 0 32px;position:relative;padding:18px 0 14px;border-block:1px solid var(--line-strong);background:var(--paper)}
+.diagram figcaption{margin-bottom:14px}.canvas{overflow:auto;overscroll-behavior-inline:contain;background-image:radial-gradient(var(--line) .65px,transparent .8px);background-size:14px 14px;scrollbar-color:var(--line-strong) var(--wash)}
+.canvas svg{display:block;width:100%;min-width:var(--size);height:auto;margin:auto}
+.caption,.guide{font:16px/1.5 var(--sans);color:var(--soft);margin:14px 0 0;letter-spacing:0}
+.diagram svg text{paint-order:stroke;stroke-width:3;stroke:var(--paper);stroke-linejoin:round}
+.diagram svg rect[fill="var(--card)"]+text,.diagram svg rect[fill="var(--card)"]+text+text{stroke:var(--card)}
+.diagram svg rect[fill="var(--mint)"]+text,.diagram svg rect[fill="var(--mint)"]+text+text,.diagram svg path[fill="var(--mint)"]+text,.diagram svg path[fill="var(--mint)"]+text+text{stroke:var(--mint)}
+.prose figure.diagram{--mint:#dff3ec;--signal:#234fba;--teal:#076455;--card:#eaf0fa;padding:20px 0 18px;position:relative;margin:30px 0;max-width:none;background:var(--paper);color:var(--ink)}
+[data-theme=dark] .prose figure.diagram{--mint:#133d38;--signal:#a6c5ff;--teal:#79e6c6;--card:#1a3054}
+.prose .diagram .canvas svg{display:block;width:100%;height:auto;max-width:100%;margin-inline:auto}
+.prose .diagram .canvas .phone{display:none}
+.prose .diagram .canvas svg text{letter-spacing:normal;text-transform:none}
+.prose figure.diagram figcaption{font:600 22px/1.3 var(--sans);letter-spacing:-.023em;color:var(--ink);text-transform:none;text-align:left}
+.prose figure.diagram .caption{font:16px/1.5 var(--sans);color:var(--ink-soft);max-width:920px;margin:16px 0 0}
+.prose #path{width:min(calc(100vw - 64px),1112px);left:50%;transform:translateX(-50%);padding-inline:10px;margin-block:27px}
+.prose .math{font:17px/1.6 var(--sans);padding:14px 18px;background:var(--paper-deep);margin:20px 0 0;border-left:3px solid var(--blue);font-variant-numeric:tabular-nums}
+.prose .math+.diagram{margin-top:0;border-top:0}
+.prose .diagram .canvas{overflow:visible}
+.prose figure.diagram svg{max-height:none;min-width:0}
+@media(max-width:940px){
+.prose #path .canvas .wide{display:none}
+.prose #path .canvas .phone{display:block;max-width:382px}
+.prose #path{width:100%;left:auto;transform:none;padding-inline:0}
+}
+@media(max-width:690px){.prose .math{font-size:16px;line-height:1.55}.prose figure.diagram figcaption{font-size:20px}
+.prose .diagram .canvas .wide{display:none}.prose .diagram .canvas .phone{display:block;max-width:370px}
+.prose #strategies th{hyphens:auto}
+}
+@media print{.prose #path{width:100%;left:auto;transform:none}.prose figure.diagram{break-inside:avoid}}
+
+.prose #strategies{table-layout:fixed;width:100%;margin:12px 0;font-size:16px;line-height:1.3;font-variant-numeric:tabular-nums}
+#strategies col.name{width:43%}
+#strategies col.passes{width:13%}
+#strategies col.metric{width:14%}
+#strategies col.money{width:16%}
+.prose #strategies :is(td,th){padding:10px 8px 3px;border:0;white-space:normal;text-align:right;vertical-align:bottom;font-size:inherit;width:auto}
+.prose #strategies th:first-child{text-align:left}
+.prose #strategies thead th{padding-block:8px;border-bottom:1px solid var(--line-strong);font-size:15px}
+.prose #strategies tbody th{font-weight:600;text-align:left}
+.prose #strategies tbody tr:first-child td{white-space:nowrap;vertical-align:top}
+.prose #strategies .method td{font-size:15px;line-height:1.4;padding:0 8px 10px;text-align:left;color:var(--ink-soft);border-bottom:1px solid var(--line)}
+.prose #strategy-note{font-size:15px;color:var(--ink-soft);line-height:1.5}
+@media(max-width:580px){
+#strategies col.name{width:35%}
+#strategies col.passes{width:16%}
+#strategies col.metric{width:16%}
+#strategies col.money{width:17%}
+.prose #strategies{font-size:14px}
+.prose #strategies :is(td,th){padding:9px 3px 4px}
+.prose #strategies thead th{font-size:13px}
+.prose #strategies .method td{padding:0 3px 9px;font-size:14px}
+}
+@media(max-width:365px){
+.prose #strategies{font-size:13px}
+.prose #strategies :is(td,th){padding-inline:1px}
+.prose #strategies thead th{font-size:12px}
+}
+.prose #bandit-math,.prose #time-cost-math{margin-bottom:20px}
+.prose .policy-example{display:grid;grid-template-columns:6.1em minmax(0,1fr);margin:20px 0 25px;padding:0;row-gap:14px;column-gap:12px;font:400 17px/1.55 var(--sans)}
+.prose .policy-example dt{font-weight:600;color:var(--ink)}
+.prose .policy-example dd,.prose .policy-example dt{margin:0;padding:0}
+.prose .policy-example+.diagram{margin-top:16px;padding-top:17px}
+.prose .policy-example b{font-weight:600}
+.prose #sequential+.math{margin-top:18px}
+@media(max-width:580px){
+.prose .policy-example{grid-template-columns:1fr;gap:3px;font-size:16px}
+.prose .policy-example dt:not(:first-child){margin-top:10px}
+}
+.prose #path figcaption h2{margin:0;color:var(--ink);text-transform:none}
+
+.prose figure.strategies-figure{padding-top:4px;border-top:0;margin-top:16px}
+.prose #strategies{margin-top:0}
+.prose #strategies thead th{overflow-wrap:normal;hyphens:none}
+.prose #strategies .second{color:var(--ink-soft)}
+.prose #strategies thead span{white-space:nowrap}
+@media(min-width:746px){
+ #strategies col.name{width:38%}
+ #strategies col.passes{width:18%}
+}
+@media(max-width:745px){
+ #strategies col.name{width:32%}
+ #strategies col.passes{width:17%}
+ #strategies col.metric{width:17%}
+ #strategies col.money{width:17%}
+ .prose #strategies :is(td,th){padding-inline:2px}
+ .prose #strategies thead span{display:block}
+}
+@media(max-width:400px){
+ #strategies col.name{width:28%}
+ #strategies col.passes{width:17%}
+ #strategies col.metric{width:18.5%}
+ #strategies col.money{width:18%}
+}
+@media(max-width:365px){
+ .prose #strategies :is(td,th){padding-inline:1px}
+}
+
+.prose #router-note{font-size:15px;line-height:1.5;color:var(--ink-soft)}
+#strategies .route-small{display:none}
+@media(min-width:650px){
+ #strategies col.name{width:28%}
+ #strategies col.passes{width:13%}
+ #strategies col.metric{width:13%}
+ #strategies col.money{width:13%}
+ #strategies col.router-time{width:20%}
+ .prose #strategies :is(td,th){padding-inline:5px}
+ .prose #strategies .method td.router-time{text-align:right;padding-inline:5px;vertical-align:top;white-space:nowrap;font-size:14px}
+ .prose #strategies thead span{display:block}
+}
+@media(max-width:649px){
+ .prose #strategies .router-time{display:none}
+ .prose #strategies .route-small{display:block;margin-top:2px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink)}
 }

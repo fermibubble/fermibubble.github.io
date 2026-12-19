@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { figure, totals, workloadCSV } from "../src/switching.js";
+import { totals, workloadCSV } from "../src/switching.js";
 import { modelRouting } from "../src/model-routing.mjs";
 
 const dist = new URL("../dist/", import.meta.url);
@@ -14,16 +14,19 @@ for (const file of ["search-index.json", "index.html", "writing/index.html", "st
   assert(page.includes(url), file);
   assert(!page.includes(retired), file);
 }
-for (const key of ["pairs", "timing", "results"]) {
-  assert(html.includes('data-switch="' + key + '"'));
+assert(!/data-switch=|Private review draft|file:\/\/|agentic-research-lab|<details[^>]*class="switch-figure"/.test(html));
+assert.equal(html.match(/<figure class="diagram"/g)?.length, 4);
+assert.equal(html.match(/<svg [^>]*role="img"/g)?.length, 8);
+for (const id of ["path", "bayes", "rescue", "decision", "strategies", "scorecard", "conclusion"]) {
+  assert(html.includes(`id="${id}"`), id);
 }
-assert.equal(figure("pairs", "", "").match(/class="marks"/g).length, 6);
-assert.equal(html.match(/class="marks"/g).length, 6);
-assert.equal(html.match(/class="mark m\d"/g).length, 248 + 4);
-for (const label of ["Time–Cost RL", "Rescue Balance", "Calculated Patience", "5.39", "31 of 34", "All 288 happened on call 2", "model-switching.csv"]) {
+for (const label of ["Time–Cost RL", "Rescue Balance", "Calculated Patience", "5.39", "passed 31", "call 2 every time", "31 fewer Carbon calls", "When waiting paid off", "the failures it prevents"]) {
   assert(html.includes(label), label);
 }
-assert(html.includes("241 passes"));
+const rows = [...html.matchAll(/id="arm-([a-z0-9]+)">[^<]*<\/th><td>(\d+)<\/td>/g)];
+assert.deepEqual(rows.map(row => row[1]), ["s1","s2","random","heuristic","supervised","stopping","bandit","rl"]);
+assert.deepEqual(rows.map(row => Number(row[2])), [160,241,230,216,202,239,227,236]);
+assert.deepEqual([...html.matchAll(/<td class="router-time"[^>]*>(\d+)µs/g)].map(row => Number(row[1])), [188,170,329,185,757,613]);
 assert.equal(await read("assets/downloads/model-switching.csv"), workloadCSV());
 assert.equal(workloadCSV().trim().split("\n").length, 49);
 const all = totals(0);
