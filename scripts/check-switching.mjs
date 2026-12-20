@@ -14,18 +14,36 @@ for (const file of ["search-index.json", "index.html", "writing/index.html", "st
   assert(page.includes(url), file);
   assert(!page.includes(retired), file);
 }
-assert(!/data-switch=|Private review draft|file:\/\/|agentic-research-lab|<details[^>]*class="switch-figure"/.test(html));
-assert.equal(html.match(/<figure class="diagram"/g)?.length, 4);
-assert.equal(html.match(/<svg [^>]*role="img"/g)?.length, 8);
+assert(!/data-switch=|Private (?:review draft|draft)|\/Users\/|file:\/\/|agentic-research-lab|<details[^>]*class="switch-figure"/.test(html));
+const diagrams = [...html.matchAll(/<figure class="(?:diagram|control)" id="([^"]+)">([\s\S]*?)<\/figure>/g)];
+assert.deepEqual(diagrams.map(m => m[1]), [
+  "path", "calendar-flow", "fixed-flow", "random-flow", "heuristic-flow", "supervised-flow",
+  "bayes", "bandit-flow", "sequential-flow", "time-flow", "shared-flow", "rescue", "decision"
+]);
+for (const [, id, figure] of diagrams) {
+  assert.equal(figure.match(/<svg /g)?.length, 2, id);
+  if (id === "path") {
+    assert.equal(figure.match(/<svg [^>]*role="img"/g)?.length, 2);
+  } else {
+    assert.match(figure, /class="drawing" role="img" aria-label="[^"]+"/);
+    for (const size of ["large", "small"]) {
+      assert(figure.includes(`<svg class="${size}" aria-hidden="true"`), id);
+    }
+  }
+}
+assert(html.includes('/assets/model-routing.css'));
+assert.equal(await read("assets/model-routing.css"), await readFile(new URL("../src/model-routing.css", import.meta.url), "utf8"));
 for (const id of ["path", "bayes", "rescue", "decision", "strategies", "scorecard", "conclusion"]) {
   assert(html.includes(`id="${id}"`), id);
 }
 for (const label of ["Time–Cost RL", "Rescue Balance", "Calculated Patience", "5.39", "passed 31", "call 2 every time", "31 fewer Carbon calls", "When waiting paid off", "the failures it prevents"]) {
   assert(html.includes(label), label);
 }
-const rows = [...html.matchAll(/id="arm-([a-z0-9]+)">[^<]*<\/th><td>(\d+)<\/td>/g)];
+const rows = [...html.matchAll(/id="arm-([a-z0-9]+)"><a href="#([a-z-]+)">[^<]+<\/a><\/th><td>(\d+)<\/td>/g)];
 assert.deepEqual(rows.map(row => row[1]), ["s1","s2","random","heuristic","supervised","stopping","bandit","rl"]);
-assert.deepEqual(rows.map(row => Number(row[2])), [160,241,230,216,202,239,227,236]);
+assert.deepEqual(rows.map(row => row[2]), ["fixed-flow","fixed-flow","random","heuristic","supervised","bayesian-stopping","bandit","sequential"]);
+for (const row of rows) assert(html.includes('id="' + row[2] + '"'));
+assert.deepEqual(rows.map(row => Number(row[3])), [160,241,230,216,202,239,227,236]);
 assert.deepEqual([...html.matchAll(/<td class="router-time"[^>]*>(\d+)µs/g)].map(row => Number(row[1])), [188,170,329,185,757,613]);
 assert.equal(await read("assets/downloads/model-switching.csv"), workloadCSV());
 assert.equal(workloadCSV().trim().split("\n").length, 49);
